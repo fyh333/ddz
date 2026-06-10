@@ -1,8 +1,9 @@
 import {describe,expect,test} from 'vitest';
-import {cardLabel} from './components.js';
+import {cardLabel, formatActionPlay, formatPlayCards, handCardCell, playerActionText, playerTitle} from './components.js';
 import {tableSeats} from './layout.js';
 import {TURN_SECONDS} from '../game/types.js';
-import type {Player} from '../game/types.js';
+import type {Combo, Player} from '../game/types.js';
+import {makeCards} from '../game/deck.js';
 
 const players:Player[]=[
   {id:'fyh',name:'fyh',seatIndex:0,score:100,isHost:true,isReady:true,isConnected:true},
@@ -22,5 +23,38 @@ describe('table layout',()=>{
     expect(cardLabel({id:'sj',rank:'SJ',suit:'joker'})).toBe('X');
   });
 
+  test('uses card label width plus one for hand cells',()=>{
+    expect(handCardCell({id:'a',rank:'A',suit:'spade'})).toBe('A ');
+    expect(handCardCell({id:'10',rank:'10',suit:'spade'})).toBe('10 ');
+  });
+
   test('uses a 40 second turn deadline',()=>expect(TURN_SECONDS).toBe(40));
+
+  test('does not label players as farmers before landlord is known',()=>{
+    expect(playerTitle(players[0]!,false)).toBe('fyh [房主]');
+    expect(playerTitle(players[0]!,true)).toBe('fyh [房主] [地主]');
+    expect(playerTitle(players[1]!,false)).toBe('p2');
+  });
+
+  test('formats per-player plays with combo labels',()=>{
+    const singleCards=makeCards(['3']);
+    const single:Combo={type:'single',mainRank:'3',length:1,cards:singleCards};
+    expect(formatActionPlay(single,singleCards)).toBe('3');
+    const pairCards=makeCards(['3','3']);
+    const pair:Combo={type:'pair',mainRank:'3',length:2,cards:pairCards};
+    expect(formatActionPlay(pair,pairCards)).toBe('对3：3 3');
+    const rocketCards=makeCards(['SJ','BJ']);
+    const rocket:Combo={type:'rocket',mainRank:'BJ',length:2,cards:rocketCards};
+    expect(formatActionPlay(rocket,rocketCards)).toBe('王炸：D X');
+    expect(formatPlayCards(makeCards(['3','2','A']))).toBe('2 A 3');
+  });
+
+  test('formats action text without seat prefixes',()=>{
+    const cards=makeCards(['4','4','4','3','3']);
+    const combo:Combo={type:'triple_pair',mainRank:'4',length:5,cards};
+    expect(playerActionText({type:'play',cards,combo})).toBe('三带二：4 4 4 3 3');
+    expect(playerActionText({type:'pass'})).toBe('不出');
+    expect(playerActionText({type:'bid',bidChoice:'rob'})).toBe('抢地主');
+    expect(playerActionText()).toBe('等待');
+  });
 });

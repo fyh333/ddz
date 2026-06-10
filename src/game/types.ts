@@ -10,7 +10,24 @@ export interface Combo { type: ComboType; mainRank: Rank; length: number; cards:
 export type MultiplierEventType = 'rob_landlord'|'joker_in_landlord_cards'|'bomb'|'rocket'|'spring'|'anti_spring';
 export interface MultiplierEvent { type: MultiplierEventType; playerId?: string; multiplierAfter: number; createdAt: number }
 export interface Player { id: string; name: string; seatIndex: 0|1|2; score: number; isHost: boolean; isReady: boolean; isConnected: boolean }
-export interface BidPlayerState { playerId: string; count: number; active: boolean; actedOnce: boolean }
-export interface LandlordBidState { players: BidPlayerState[]; currentPlayerId: string }
+export interface LandlordBidState {
+  candidatePlayerId?: string;
+  activePlayerIds: string[];
+  responseQueue: string[];
+  firstBidderPlayerId: string;
+  currentTurnPlayerId: string;
+  hasAnyPositiveBid: boolean;
+  allPlayerIds: string[];
+  counts: Record<string, number>;
+  bidHistory: Array<{playerId: string; choice: BidChoice}>;
+}
 export type BidChoice = 'call'|'no_call'|'rob'|'no_rob';
+export type PlayerActionType = 'bid'|'play'|'pass'|'timer';
+export interface PlayerAction {
+  type: PlayerActionType;
+  bidChoice?: BidChoice;
+  combo?: Combo;
+  cards?: Card[];
+  deadlineAt?: number;
+}
 export interface Ranking { playerId: string; name: string; score: number; rank: number }

@@ -18,7 +18,7 @@ export class RoomWebSocketServer {
     if(m.type==='get_room_info'){send(ws,{type:'room_info',room:{...this.room.info(),ip:localIp(),port:this.port}});return;}
     if(m.type==='join_room'){if(m.password!==this.room.password)throw new Error('连接密码错误');const playerId=this.room.addPlayer(m.name,this.room.state.players.length===0);this.clients.set(ws,playerId);send(ws,{type:'connected',playerId});this.broadcast();return;}
     if(!id)throw new Error('尚未加入房间');
-    if(m.type==='ready')this.room.setReady(id);else if(m.type==='landlord_choice')this.room.chooseLandlord(id,m.choice);else if(m.type==='play_cards')this.room.play(id,m.cardIds);else if(m.type==='pass')this.room.pass(id);else if(m.type==='leave_room'){this.room.disconnect(id);ws.close();}else if(m.type==='ping')send(ws,{type:'pong',serverTime:Date.now()});
+    if(m.type==='ready')this.room.setReady(id);else if(m.type==='landlord_choice')this.room.chooseLandlord(id,m.choice);else if(m.type==='select_cards')this.room.updateSelection(id,m.cardIds);else if(m.type==='play_cards')this.room.play(id,m.cardIds);else if(m.type==='pass')this.room.pass(id);else if(m.type==='leave_room'){this.clients.delete(ws);this.room.leave(id);ws.close();}else if(m.type==='ping')send(ws,{type:'pong',serverTime:Date.now()});
   }catch(e){send(ws,{type:'error',message:e instanceof Error?e.message:String(e)});}}
   private broadcast(){for(const [ws,id] of this.clients){send(ws,{type:'room_state',state:this.room.publicState(id)});if(this.room.state.roundResult)send(ws,{type:'round_result',result:this.room.state.roundResult});if(this.room.state.ranking)send(ws,{type:'final_ranking',ranking:this.room.state.ranking});}}
 }

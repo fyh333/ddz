@@ -58,3 +58,89 @@ export function validatePlay(hand: Card[], cards: Card[], previous?: Combo) {
   if (previous && !compareCombos(value, previous)) return {ok:false, message:'无法压过上一手'} as const;
   return {ok:true, combo:value} as const;
 }
+
+export function findSmallestPlay(hand: Card[], previous?: Combo): Card[] {
+  const sorted = [...hand].sort((a,b) => RANK_VALUE[a.rank] - RANK_VALUE[b.rank]);
+  // Try all possible combinations, starting from smallest
+  // For free play (no previous): try single card first
+  if (!previous) {
+    // Just play the smallest single
+    return [sorted[0]!];
+  }
+  // Must beat previous combo — try smallest valid play
+  // Same type, same length, higher rank
+  if (previous.type === 'single') {
+    const higher = sorted.find(c => RANK_VALUE[c.rank] > RANK_VALUE[previous.mainRank]);
+    if (higher) return [higher];
+  }
+  if (previous.type === 'pair') {
+    const gs = groups(sorted);
+    for (const [rank, cards] of gs) {
+      if (cards.length >= 2 && RANK_VALUE[rank] > RANK_VALUE[previous.mainRank]) return cards.slice(0,2);
+    }
+  }
+  if (previous.type === 'triple') {
+    const gs = groups(sorted);
+    for (const [rank, cards] of gs) {
+      if (cards.length >= 3 && RANK_VALUE[rank] > RANK_VALUE[previous.mainRank]) return cards.slice(0,3);
+    }
+  }
+  if (previous.type === 'triple_single') {
+    const gs = groups(sorted);
+    for (const [rank, cards] of gs) {
+      if (cards.length >= 3 && RANK_VALUE[rank] > RANK_VALUE[previous.mainRank]) {
+        const triple = cards.slice(0,3);
+        const kicker = sorted.find(c => !triple.some(t => t.id === c.id));
+        if (kicker) return [...triple, kicker];
+      }
+    }
+  }
+  if (previous.type === 'triple_pair') {
+    const gs = groups(sorted);
+    for (const [rank, cards] of gs) {
+      if (cards.length >= 3 && RANK_VALUE[rank] > RANK_VALUE[previous.mainRank]) {
+        const triple = cards.slice(0,3);
+        const pairGs = gs.filter(([r,c]) => r !== rank && c.length >= 2);
+        if (pairGs.length > 0) return [...triple, ...pairGs[0][1].slice(0,2)];
+      }
+    }
+  }
+  // Bomb: try smallest bomb that beats previous
+  if (previous.type === 'bomb') {
+    const gs = groups(sorted);
+    for (const [rank, cards] of gs) {
+      if (cards.length === 4 && RANK_VALUE[rank] > RANK_VALUE[previous.mainRank]) return cards;
+    }
+  }
+  // If previous is not a bomb/rocket, try any bomb
+  if (previous.type !== 'bomb' && previous.type !== 'rocket') {
+    const gs = groups(sorted);
+    for (const [rank, cards] of gs) {
+      if (cards.length === 4) return cards;
+    }
+  }
+  // Rocket
+  const sj = sorted.find(c => c.rank === 'SJ');
+  const bj = sorted.find(c => c.rank === 'BJ');
+  if (sj && bj && previous.type !== 'rocket') return [sj, bj];
+  // Straight: find smallest straight of same length with higher rank
+  if (previous.type === 'straight') {
+    const len = previous.length;
+    const singleRanks = [...new Set(sorted.filter(c => !['2','SJ','BJ'].includes(c.rank)).map(c => c.rank as Rank))];
+    for (let start = 0; start < singleRanks.length; start++) {
+      const candidate: Card[] = [];
+      let valid = true;
+      for (let i = 0; i < len && start + i < singleRanks.length; i++) {
+        const rank = singleRanks[start + i]!;
+        if (i > 0 && RANK_VALUE[rank] !== RANK_VALUE[singleRanks[start + i - 1]!] + 1) { valid = false; break; }
+        if (RANK_VALUE[rank] <= RANK_VALUE[previous.mainRank] - len + 1) { valid = false; continue; }
+        const card = sorted.find(c => c.rank === rank && !candidate.some(cc => cc.id === c.id));
+        if (!card) { valid = false; break; }
+        candidate.push(card);
+      }
+      if (valid && candidate.length === len && identifyCombo(candidate)?.type === 'straight') return candidate;
+    }
+  }
+  // Fallback: no valid play found — caller should pass
+  return [];
+}

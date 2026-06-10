@@ -42,12 +42,13 @@ describe('bidding and scoring', () => {
     let state = createBidState(['a','b','c'], 'a');
     let multiplier = 1;
     ({state} = applyBidChoice(state, 'a', 'call'));
+    expect(multiplier).toBe(1);
     ({state, multiplier} = applyBidChoice(state, 'b', 'rob', multiplier));
-    const result = applyBidChoice(state, 'c', 'no_rob', multiplier);
+    expect(multiplier).toBe(2);
+    ({state} = applyBidChoice(state, 'c', 'no_rob'));
+    const result = applyBidChoice(state, 'a', 'no_rob', multiplier);
+    expect(result.landlordPlayerId).toBe('b');
     expect(result.multiplier).toBe(2);
-    const final = applyBidChoice(result.state, 'a', 'rob', result.multiplier);
-    expect(final.landlordPlayerId).toBe('a');
-    expect(final.multiplier).toBe(4);
   });
 
   test('all no-call requests redeal', () => {
@@ -57,12 +58,14 @@ describe('bidding and scoring', () => {
     expect(applyBidChoice(state, 'c', 'no_call').redeal).toBe(true);
   });
 
-  test('the last active bidder becomes landlord instead of leaving bidding stuck', () => {
-    let state=createBidState(['a','b','c'],'a');
-    ({state}=applyBidChoice(state,'a','call'));
-    ({state}=applyBidChoice(state,'b','rob'));
-    ({state}=applyBidChoice(state,'c','no_rob'));
-    expect(applyBidChoice(state,'a','no_rob').landlordPlayerId).toBe('b');
+  test('candidate+queue: 1 call, 2 rob, 3 no_rob, 1 no_rob => 2 is landlord', () => {
+    let state = createBidState(['a','b','c'], 'a');
+    let multiplier = 1;
+    ({state} = applyBidChoice(state, 'a', 'call'));
+    ({state, multiplier} = applyBidChoice(state, 'b', 'rob', multiplier));
+    expect(multiplier).toBe(2);
+    ({state} = applyBidChoice(state, 'c', 'no_rob'));
+    expect(applyBidChoice(state, 'a', 'no_rob').landlordPlayerId).toBe('b');
   });
 
   test('records multiplier events, spring, scoring and ranking', () => {

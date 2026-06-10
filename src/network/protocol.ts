@@ -7,6 +7,7 @@ export type ClientMessage =
   | {type:'join_room';password:string;name:string}
   | {type:'ready'}
   | {type:'landlord_choice';choice:BidChoice}
+  | {type:'select_cards';cardIds:string[]}
   | {type:'play_cards';cardIds:string[]}
   | {type:'pass'}
   | {type:'leave_room'}
