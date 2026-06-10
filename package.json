@@ -1,0 +1,33 @@
+{
+  "name": "lan-ddz",
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.20.0",
+  "type": "module",
+  "bin": {
+    "ddz": "dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.tsx",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "ink": "^6.2.3",
+    "ink-text-input": "^6.0.0",
+    "react": "^19.1.0",
+    "string-width": "^7.2.0",
+    "ws": "^8.18.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.29",
+    "@types/react": "^19.1.6",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
