@@ -9,6 +9,14 @@
   "scripts": {
     "dev": "tsx src/index.tsx",
     "build": "tsc -p tsconfig.json",
+    "build:exe": "node scripts/build-caxa.mjs",
+    "build:exe:mac": "node scripts/build-caxa.mjs --target=macos-arm64",
+    "build:exe:win": "node scripts/build-caxa.mjs --target=windows-x64",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \".vscode/*.json\" \"*.{js,json,md,mjs}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \".vscode/*.json\" \"*.{js,json,md,mjs}\"",
+    "check": "pnpm format:check && pnpm lint && pnpm build && pnpm test",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -20,11 +28,18 @@
     "ws": "^8.18.2"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.15.29",
     "@types/react": "^19.1.6",
     "@types/ws": "^8.18.1",
+    "caxa": "^3.0.1",
+    "eslint": "^10.5.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.8.4",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
+    "typescript-eslint": "^8.61.0",
     "vitest": "^3.2.1"
   },
   "engines": {

@@ -1,4 +1,4 @@
-import type {BidChoice, LandlordBidState} from './types.js';
+import type { BidChoice, LandlordBidState } from './types.js';
 
 export function createBidState(playerIds: string[], firstPlayerId: string): LandlordBidState {
   return {
@@ -15,10 +15,15 @@ export function createBidState(playerIds: string[], firstPlayerId: string): Land
 }
 
 export function bidPrompt(state: LandlordBidState) {
-  return state.candidatePlayerId ? 'rob_or_no_rob' as const : 'call_or_no_call' as const;
+  return state.candidatePlayerId ? ('rob_or_no_rob' as const) : ('call_or_no_call' as const);
 }
 
-export function applyBidChoice(state: LandlordBidState, playerId: string, choice: BidChoice, multiplier = 1): {
+export function applyBidChoice(
+  state: LandlordBidState,
+  playerId: string,
+  choice: BidChoice,
+  multiplier = 1,
+): {
   state: LandlordBidState;
   multiplier: number;
   landlordPlayerId?: string;
@@ -34,7 +39,7 @@ export function applyBidChoice(state: LandlordBidState, playerId: string, choice
     currentTurnPlayerId: state.currentTurnPlayerId,
     hasAnyPositiveBid: state.hasAnyPositiveBid || positive,
     allPlayerIds: [...state.allPlayerIds],
-    counts: {...state.counts},
+    counts: { ...state.counts },
     bidHistory: [...state.bidHistory],
   };
   if (positive) {
@@ -60,7 +65,9 @@ export function applyBidChoice(state: LandlordBidState, playerId: string, choice
         return { state: newState, multiplier, landlordPlayerId: playerId };
       }
       const order = seatOrderAfter(playerId, newState.allPlayerIds);
-      newState.responseQueue = order.filter(id => newState.activePlayerIds.includes(id) && id !== playerId);
+      newState.responseQueue = order.filter(
+        id => newState.activePlayerIds.includes(id) && id !== playerId,
+      );
       if (newState.responseQueue.length === 0) {
         return { state: newState, multiplier, landlordPlayerId: playerId };
       }
@@ -83,7 +90,9 @@ export function applyBidChoice(state: LandlordBidState, playerId: string, choice
         return { state: newState, multiplier, landlordPlayerId: playerId };
       }
       const order = seatOrderAfter(playerId, newState.allPlayerIds);
-      newState.responseQueue = order.filter(id => newState.activePlayerIds.includes(id) && id !== playerId);
+      newState.responseQueue = order.filter(
+        id => newState.activePlayerIds.includes(id) && id !== playerId,
+      );
       if (newState.responseQueue.length === 0) {
         return { state: newState, multiplier, landlordPlayerId: playerId };
       }

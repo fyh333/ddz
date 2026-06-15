@@ -1,0 +1,12 @@
+{
+  "name": "lan-ddz",
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "ink": "^6.2.3",
+    "ink-text-input": "^6.0.0",
+    "react": "^19.1.0",
+    "string-width": "^7.2.0",
+    "ws": "^8.18.2"
+  }
+}
