@@ -9,6 +9,7 @@ import {
   Hand,
   PlayerPanel,
   PlayerActionDisplay,
+  PlayerReadyStatusDisplay,
   cardLabel,
 } from './components.js';
 import { commandInputParts, commandSlotWidth, tableSeats } from './layout.js';
@@ -364,6 +365,7 @@ export function GameScreen({
   });
   const hasCandidate = !!state.bidState?.candidatePlayerId;
   const bidButtons = hasCandidate ? ['抢地主', '不抢'] : ['叫地主', '不叫'];
+  const readyPhase = state.phase === 'round_ready' || state.phase === 'resume_ready';
 
   const leftAction = state.playerActions[left!.id];
   const rightAction = state.playerActions[right!.id];
@@ -427,7 +429,7 @@ export function GameScreen({
                 active={actionPhase && state.currentTurnPlayerId === left!.id}
                 deadlineAt={state.deadlineAt}
                 landlord={state.landlordPlayerId === left!.id}
-                showReady={['round_ready', 'resume_ready'].includes(state.phase)}
+                showReady={false}
               />
               <ChatArea text={state.chatMessages[left!.id]?.text} width={PLAYER_PANEL_WIDTH} />
             </Box>
@@ -442,7 +444,7 @@ export function GameScreen({
                 active={actionPhase && state.currentTurnPlayerId === right!.id}
                 deadlineAt={state.deadlineAt}
                 landlord={state.landlordPlayerId === right!.id}
-                showReady={['round_ready', 'resume_ready'].includes(state.phase)}
+                showReady={false}
               />
               <ChatArea text={state.chatMessages[right!.id]?.text} width={PLAYER_PANEL_WIDTH} />
             </Box>
@@ -453,11 +455,19 @@ export function GameScreen({
         <Box width={tableWidth} justifyContent="space-between">
           <Spacer width={actionSideWidth} />
           <Box width={actionSlotWidth} justifyContent="center">
-            <PlayerActionDisplay action={leftAction} />
+            {readyPhase ? (
+              <PlayerReadyStatusDisplay player={left} />
+            ) : (
+              <PlayerActionDisplay action={leftAction} />
+            )}
           </Box>
           <Spacer width={actionCenterGap} />
           <Box width={actionSlotWidth} justifyContent="center">
-            <PlayerActionDisplay action={rightAction} />
+            {readyPhase ? (
+              <PlayerReadyStatusDisplay player={right} />
+            ) : (
+              <PlayerActionDisplay action={rightAction} />
+            )}
           </Box>
           <Spacer width={actionSideWidth} />
         </Box>
@@ -509,7 +519,11 @@ export function GameScreen({
             alignItems="flex-end"
           >
             <Box flexDirection="column" alignItems="center">
-              <PlayerActionDisplay action={meAction} />
+              {readyPhase ? (
+                <PlayerReadyStatusDisplay player={me} />
+              ) : (
+                <PlayerActionDisplay action={meAction} />
+              )}
               {state.phase === 'landlord_bidding' && myTurn ? (
                 <Box gap={3} marginTop={1}>
                   {bidButtons.map((x, i) => (
@@ -530,7 +544,7 @@ export function GameScreen({
                   deadlineAt={state.deadlineAt}
                   landlord={state.landlordPlayerId === playerId}
                   width={PLAYER_PANEL_WIDTH}
-                  showReady={['round_ready', 'resume_ready'].includes(state.phase)}
+                  showReady={false}
                 />
                 <PlayerRelativeScoreDelta value={scoreChanges[playerId]} />
               </Box>

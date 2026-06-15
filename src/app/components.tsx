@@ -134,6 +134,13 @@ export function playerActionText(action?: PlayerAction) {
   return '';
 }
 
+export function readyStatusText(player?: Player) {
+  if (!player) return '等待玩家加入';
+  if (!player.isConnected) return '已断线';
+  if (player.isAuto) return '托管中';
+  return player.isReady ? '已准备' : '未准备';
+}
+
 export function Timer({ deadlineAt }: { deadlineAt?: number }) {
   const [now, setNow] = React.useState(Date.now());
   React.useEffect(() => {
@@ -209,6 +216,18 @@ export function PlayerActionDisplay({ action }: { action?: PlayerAction }) {
   const text = playerActionText(action);
   if (!action) return <Text dimColor>{text}</Text>;
   if (action.type === 'play') return <Text bold>{text}</Text>;
+  return <Text>{text}</Text>;
+}
+
+export function PlayerReadyStatusDisplay({ player }: { player?: Player }) {
+  const text = readyStatusText(player);
+  if (!player) return <Text dimColor>{text}</Text>;
+  if (!player.isConnected || player.isAuto)
+    return (
+      <Text color="red" bold>
+        {text}
+      </Text>
+    );
   return <Text>{text}</Text>;
 }
 

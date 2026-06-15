@@ -8,6 +8,7 @@ import {
   handMarkerCell,
   playerActionText,
   playerPanelBorderColor,
+  readyStatusText,
   playerTitle,
 } from './components.js';
 import { commandInputParts, commandSlotWidth, tableSeats } from './layout.js';
@@ -111,6 +112,13 @@ describe('table layout', () => {
     expect(playerActionText({ type: 'pass' })).toBe('不出');
     expect(playerActionText({ type: 'bid', bidChoice: 'rob' })).toBe('抢地主');
     expect(playerActionText()).toBe('等待');
+  });
+
+  test('formats ready status for action areas', () => {
+    expect(readyStatusText({ ...players[0]!, isReady: false })).toBe('未准备');
+    expect(readyStatusText({ ...players[0]!, isReady: true })).toBe('已准备');
+    expect(readyStatusText({ ...players[0]!, isAuto: true })).toBe('托管中');
+    expect(readyStatusText({ ...players[0]!, isConnected: false })).toBe('已断线');
   });
 
   test('reserves a stable command slot inside the table', () => {
