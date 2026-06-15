@@ -511,7 +511,7 @@ export function GameScreen({
             <Box flexDirection="column" alignItems="center">
               <PlayerActionDisplay action={meAction} />
               {state.phase === 'landlord_bidding' && myTurn ? (
-                <Box gap={3}>
+                <Box gap={3} marginTop={1}>
                   {bidButtons.map((x, i) => (
                     <Text key={x} inverse={choice === i}>{` ${x} `}</Text>
                   ))}
